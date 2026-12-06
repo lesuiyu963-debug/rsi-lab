@@ -41,16 +41,15 @@
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    /* Fast Editorial Curtain */
-    #intro-curtain {
-      position: fixed; inset: 0; z-index: 120; background: #120a06;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      transition: clip-path 0.85s var(--ease-out-expo);
-      clip-path: inset(0 0 0 0);
+    /* Instant Pure-CSS Kinetic Hero Entrance (Never Blocks Page) */
+    @keyframes charUp {
+      from { transform: translateY(112%); }
+      to   { transform: translateY(0); }
     }
-    #intro-curtain.is-done { clip-path: inset(0 0 100% 0); pointer-events: none; }
-    .intro-bar { width: 180px; height: 1px; background: rgba(235, 210, 172, 0.2); overflow: hidden; margin-top: 14px; }
-    .intro-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff6b4a, #f5b841); transition: width 0.52s var(--ease-out-expo); }
+    @keyframes heroFadeUp {
+      from { opacity: 0; transform: translateY(24px); filter: blur(5px); }
+      to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
 
     /* Context-Morphing Physics Cursor */
     @media (hover: hover) and (pointer: fine) {
@@ -135,15 +134,13 @@
       -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
       animation: foilShift 9s ease-in-out infinite;
       filter: drop-shadow(0 18px 34px rgba(120, 52, 18, 0.14));
-      transform: translateY(112%);
-      transition: transform 0.95s var(--ease-out-expo);
+      animation: foilShift 9s ease-in-out infinite, charUp 0.9s var(--ease-out-expo) backwards;
+      transition: transform 0.25s var(--ease-out-expo);
       user-select: none; will-change: transform;
     }
-    body.is-ready .rsi-char { transform: translateY(0); }
 
-    .hero-reveal { opacity: 0; transform: translateY(28px); filter: blur(6px); transition: opacity 0.9s var(--ease-out-expo), transform 0.9s var(--ease-out-expo), filter 0.9s var(--ease-out-expo); }
-    body.is-ready .hero-reveal { opacity: 1; transform: translateY(0); filter: blur(0); }
-    .hr-1 { transition-delay: 0.12s; } .hr-2 { transition-delay: 0.24s; } .hr-3 { transition-delay: 0.36s; }
+    .hero-reveal { animation: heroFadeUp 0.85s var(--ease-out-expo) backwards; }
+    .hr-1 { animation-delay: 0.12s; } .hr-2 { animation-delay: 0.22s; } .hr-3 { animation-delay: 0.32s; }
 
     /* Scroll-Velocity Kinetic Architectural Marquee */
     .marquee-band {
@@ -337,7 +334,6 @@
     .warm-scroll::-webkit-scrollbar-thumb { background: rgba(203, 184, 154, 0.4); border-radius: 999px; }
 
     @media (prefers-reduced-motion: reduce) {
-      #intro-curtain { display: none !important; }
       .rsi-char, .hero-reveal, .reveal { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
       .beacon::before { animation: none !important; }
     }
@@ -349,12 +345,6 @@
   <div id="cursor-dot" aria-hidden="true"></div>
   <div id="cursor-ring" aria-hidden="true"></div>
   <div id="chart-tooltip" class="glass-tip f-mono text-xs" role="tooltip"></div>
-
-  <!-- Fast Editorial Curtain -->
-  <div id="intro-curtain" aria-hidden="true">
-    <div class="f-serif text-3xl tracking-tight" style="color:#f5ecdc;">RSI <em style="color:#f5b841;">Lab</em></div>
-    <div class="intro-bar"><div id="intro-bar-fill" class="intro-bar-fill"></div></div>
-  </div>
 
   <!-- Optional Slide-Over Drawer (Light Archival Paper) -->
   <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
@@ -415,9 +405,9 @@
       <div class="pointer-events-auto">
         <div id="hero-lockup" class="flex flex-wrap items-baseline gap-x-5 gap-y-0">
           <h1 class="f-serif font-bold m-0 inline-flex">
-            <span class="char-mask"><span class="rsi-char" style="transition-delay:0.04s;">R</span></span>
-            <span class="char-mask"><span class="rsi-char" style="transition-delay:0.11s;">S</span></span>
-            <span class="char-mask"><span class="rsi-char" style="transition-delay:0.18s;">I</span></span>
+            <span class="char-mask"><span class="rsi-char" style="animation-delay:0s, 0.04s;">R</span></span>
+            <span class="char-mask"><span class="rsi-char" style="animation-delay:0s, 0.11s;">S</span></span>
+            <span class="char-mask"><span class="rsi-char" style="animation-delay:0s, 0.18s;">I</span></span>
           </h1>
           <span class="f-serif italic font-normal hero-reveal hr-1" style="font-size:clamp(2.8rem, 6.4vw, 5.6rem); color:#7b563a; letter-spacing:-0.03em;">
             Lab
@@ -751,7 +741,8 @@
     // =========================================================================
     // NATURAL BILINGUAL I18N (EN / 中文)
     // =========================================================================
-    let lang = localStorage.getItem('rsi_lang') === 'zh' ? 'zh' : 'en';
+    let lang = 'en';
+    try { if (localStorage.getItem('rsi_lang') === 'zh') lang = 'zh'; } catch (_) {}
     const I18N = {
       en: {
         navWorkshop: 'Workshop', navWorkloads: 'Workloads', navFindings: 'Findings', navAttribution: 'Attribution', navPaper: 'Paper ↗',
@@ -826,7 +817,7 @@
     let activeFuncKey = 'train';
     function toggleLang() {
       lang = lang === 'en' ? 'zh' : 'en';
-      localStorage.setItem('rsi_lang', lang);
+      try { localStorage.setItem('rsi_lang', lang); } catch (_) {}
       applyLanguage();
     }
 
@@ -851,23 +842,8 @@
     }
 
     // =========================================================================
-    // 00: FAST EDITORIAL CURTAIN + CONTEXT-MORPHING CURSOR + ADAPTIVE NAV
+    // 00: CONTEXT-MORPHING CURSOR + ADAPTIVE NAV
     // =========================================================================
-    (function runIntro() {
-      const curtain = document.getElementById('intro-curtain');
-      const fill = document.getElementById('intro-bar-fill');
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.body.classList.add('is-ready');
-        if (curtain) curtain.remove();
-        return;
-      }
-      requestAnimationFrame(() => { if (fill) fill.style.width = '100%'; });
-      setTimeout(() => {
-        if (curtain) curtain.classList.add('is-done');
-        document.body.classList.add('is-ready');
-      }, 500);
-      setTimeout(() => { if (curtain) curtain.remove(); }, 1400);
-    })();
 
     const cursor = { x: -100, y: -100, rx: -100, ry: -100, active: false };
     function initCustomCursor() {
