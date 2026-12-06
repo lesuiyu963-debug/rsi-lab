@@ -112,6 +112,7 @@
     .nav-shell.is-dark .nav-link:hover:not(.is-active) { color: #fff6e6; }
     .nav-shell.is-dark .nav-paper-btn { border-color: rgba(232,200,152,0.28) !important; color: #f5ecdc !important; background: transparent !important; }
     .nav-shell.is-dark .nav-gh-btn { background: #f5ecdc !important; color: #1a0f08 !important; }
+    .nav-shell.is-dark .lang-btn { border-color: rgba(232,200,152,0.28) !important; color: #f5ecdc !important; background: rgba(255,245,228,0.06) !important; }
 
     .nav-track { position: relative; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(220, 204, 178, 0.52); transition: background-color 0.4s ease; }
     .nav-pill-bg { position: absolute; top: 3px; bottom: 3px; left: 3px; border-radius: 999px; background: #fffdf8; box-shadow: 0 2px 8px rgba(43, 26, 15, 0.1); transition: transform 0.38s var(--ease-out-expo), width 0.38s var(--ease-out-expo), opacity 0.25s ease; pointer-events: none; }
@@ -359,7 +360,7 @@
   <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
   <aside id="drawer-panel" class="drawer-panel p-6 sm:p-7 warm-scroll" aria-label="Condition details">
     <div class="flex items-center justify-between pb-4 mb-5" style="border-bottom:1px solid var(--hairline);">
-      <span class="f-mono text-[11px] uppercase tracking-[0.18em]" style="color:var(--ink-muted);">Retained Edits</span>
+      <span class="f-mono text-[11px] uppercase tracking-[0.18em]" style="color:var(--ink-muted);" data-i18n="drawerTitle">Retained Edits</span>
       <button type="button" onclick="closeDrawer()" class="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition hover:bg-[#e6d9c2]" style="background:transparent; border:1px solid var(--hairline); color:var(--ink-primary);">&times;</button>
     </div>
     <div id="drawer-body"></div>
@@ -376,15 +377,20 @@
 
       <nav id="main-nav" class="hidden md:flex nav-track" aria-label="Primary">
         <div id="nav-pill-bg" class="nav-pill-bg" style="width:0; opacity:0;"></div>
-        <a href="#living-lab"  data-sec="living-lab"  class="nav-link">Workshop</a>
-        <a href="#workloads"   data-sec="workloads"   class="nav-link">Workloads</a>
-        <a href="#leaderboard" data-sec="leaderboard" class="nav-link">Findings</a>
-        <a href="#telemetry"   data-sec="telemetry"   class="nav-link">Attribution</a>
+        <a href="#living-lab"  data-sec="living-lab"  class="nav-link" data-i18n="navWorkshop">Workshop</a>
+        <a href="#workloads"   data-sec="workloads"   class="nav-link" data-i18n="navWorkloads">Workloads</a>
+        <a href="#leaderboard" data-sec="leaderboard" class="nav-link" data-i18n="navFindings">Findings</a>
+        <a href="#telemetry"   data-sec="telemetry"   class="nav-link" data-i18n="navAttribution">Attribution</a>
       </nav>
 
       <div class="flex items-center gap-2 text-xs f-mono">
+        <button type="button" id="lang-toggle" onclick="toggleLang()"
+                class="lang-btn px-2.5 py-1.5 rounded-full cursor-pointer transition font-semibold"
+                style="border:1px solid rgba(154,129,98,0.45); color:var(--ink-primary); background:rgba(255,253,247,0.68);">
+          中文
+        </button>
         <a href="#citation" class="nav-paper-btn mag-btn px-3.5 py-1.5"
-           style="border:1px solid rgba(154,129,98,0.45); color:var(--ink-primary); background:rgba(255,253,247,0.68);">
+           style="border:1px solid rgba(154,129,98,0.45); color:var(--ink-primary); background:rgba(255,253,247,0.68);" data-i18n="navPaper">
           Paper &nearr;
         </a>
         <a href="https://github.com" target="_blank" rel="noreferrer"
@@ -420,25 +426,25 @@
 
         <div class="mt-9 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div class="lg:col-span-7 hero-reveal hr-2">
-            <h2 class="f-serif font-normal text-3xl sm:text-[2.75rem] tracking-tight m-0" style="color:var(--ink-primary); line-height:1.12;">
+            <h2 id="hero-headline" class="f-serif font-normal text-3xl sm:text-[2.75rem] tracking-tight m-0" style="color:var(--ink-primary); line-height:1.14;">
               Better Systems, <em class="relative inline-block" style="color:var(--accent-terra);">Better Optimizers?
                 <svg class="absolute -bottom-1.5 left-0 w-full h-2.5 overflow-visible" viewBox="0 0 220 10" preserveAspectRatio="none">
                   <path d="M2 7 Q 60 1, 118 5 T 218 4" fill="none" stroke="#c24124" stroke-width="2.2" stroke-linecap="round" opacity="0.62"/>
                 </svg>
               </em>
             </h2>
-            <p class="text-[16px] sm:text-[17px] leading-relaxed max-w-[540px] mt-4 mb-0" style="color:var(--ink-secondary);">
+            <p id="hero-desc" class="text-[16px] sm:text-[17px] leading-relaxed max-w-[540px] mt-4 mb-0" style="color:var(--ink-secondary);">
               Separating infrastructure speedup (<span class="f-mono font-semibold" style="color:var(--accent-emerald);">S(I)</span>) from persistent optimizer capability (<span class="f-mono font-semibold" style="color:var(--accent-terra);">&Delta;H</span>) across training, inference, and agent systems.
             </p>
           </div>
 
           <div class="lg:col-span-5 flex flex-wrap lg:justify-end gap-3 text-xs f-mono hero-reveal hr-3">
             <a href="#living-lab" class="mag-btn px-5 py-3 font-semibold"
-               style="background:linear-gradient(135deg,#c24124,#a12e15); color:#fffaf0; box-shadow:0 12px 26px rgba(194,65,36,0.28);">
+               style="background:linear-gradient(135deg,#c24124,#a12e15); color:#fffaf0; box-shadow:0 12px 26px rgba(194,65,36,0.28);" data-i18n="ctaWorkshop">
               Enter Workshop &darr;
             </a>
             <a href="#leaderboard" class="mag-btn px-5 py-3 font-semibold"
-               style="background:#211208; color:#fffaf0;">
+               style="background:#211208; color:#fffaf0;" data-i18n="ctaFindings">
               Explore Findings
             </a>
           </div>
@@ -464,10 +470,10 @@
     <div class="max-w-[1180px] mx-auto px-5 sm:px-8">
 
       <div class="reveal mb-8">
-        <div class="f-mono text-[11px] uppercase tracking-[0.24em] font-semibold mb-2" style="color:#ff7c5c;">
+        <div class="f-mono text-[11px] uppercase tracking-[0.24em] font-semibold mb-2" style="color:#ff7c5c;" data-i18n="sec01Kicker">
           01 / Living Workshop
         </div>
-        <h2 class="f-serif text-3xl sm:text-[2.6rem] font-normal tracking-tight m-0" style="color:#fff8eb; line-height:1.08;">
+        <h2 class="f-serif text-3xl sm:text-[2.6rem] font-normal tracking-tight m-0" style="color:#fff8eb; line-height:1.08;" data-i18n="sec01Title">
           Inside the Self-Improvement Loop
         </h2>
       </div>
@@ -495,9 +501,9 @@
             <div class="flex flex-wrap items-center gap-2.5 f-mono text-xs">
               <div id="scene-seg" class="seg-control dark">
                 <div id="scene-seg-slider" class="seg-slider"></div>
-                <button type="button" onclick="requestScene(0)" id="tab-0" class="seg-btn is-active">Training</button>
-                <button type="button" onclick="requestScene(1)" id="tab-1" class="seg-btn">Inference</button>
-                <button type="button" onclick="requestScene(2)" id="tab-2" class="seg-btn">Agent</button>
+                <button type="button" onclick="requestScene(0)" id="tab-0" class="seg-btn is-active" data-i18n="sceneTrain">Training</button>
+                <button type="button" onclick="requestScene(1)" id="tab-1" class="seg-btn" data-i18n="sceneInfer">Inference</button>
+                <button type="button" onclick="requestScene(2)" id="tab-2" class="seg-btn" data-i18n="sceneAgent">Agent</button>
               </div>
 
               <div class="flex items-center gap-1 px-2 py-1 rounded-full" style="background:rgba(255,248,235,0.07); color:#c8b498;">
@@ -526,7 +532,7 @@
                 <select id="duel-method" class="dock-select" aria-label="Optimizer"></select>
                 <button type="button" id="duel-replay" onclick="triggerImmediateDuel()"
                         class="mag-btn px-4 py-1.5 text-xs font-semibold"
-                        style="background:linear-gradient(135deg,#e05832,#b83b24); color:#fffaf0;">
+                        style="background:linear-gradient(135deg,#e05832,#b83b24); color:#fffaf0;" data-i18n="btnReplayDuel">
                   &#9654; Replay
                 </button>
               </div>
@@ -547,10 +553,10 @@
   <section id="workloads" data-theme="light" class="py-24 sm:py-28" style="border-bottom:1px solid var(--hairline);">
     <div class="max-w-[1180px] mx-auto px-5 sm:px-8">
       <div class="reveal mb-10">
-        <div class="f-mono text-[11px] uppercase tracking-[0.24em] font-semibold mb-2" style="color:var(--accent-emerald);">
+        <div class="f-mono text-[11px] uppercase tracking-[0.24em] font-semibold mb-2" style="color:var(--accent-emerald);" data-i18n="sec02Kicker">
           02 / Benchmark Suite
         </div>
-        <h2 class="f-serif text-3xl sm:text-[2.6rem] font-normal tracking-tight m-0" style="line-height:1.08;">
+        <h2 class="f-serif text-3xl sm:text-[2.6rem] font-normal tracking-tight m-0" style="line-height:1.08;" data-i18n="sec02Title">
           Three Scenarios, Nine Workloads
         </h2>
       </div>
@@ -569,10 +575,10 @@
 
       <div class="reveal flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
         <div>
-          <div class="f-mono text-[11px] uppercase tracking-[0.24em] font-semibold mb-2" style="color:var(--accent-brass);">
+          <div class="f-mono text-[11px] uppercase tracking-[0.24em] font-semibold mb-2" style="color:var(--accent-brass);" data-i18n="sec03Kicker">
             03 / Findings
           </div>
-          <h2 class="f-serif text-3xl sm:text-[2.6rem] font-normal tracking-tight m-0" style="color:var(--ink-primary); line-height:1.08;">
+          <h2 class="f-serif text-3xl sm:text-[2.6rem] font-normal tracking-tight m-0" style="color:var(--ink-primary); line-height:1.08;" data-i18n="sec03Title">
             Optimization Trajectories &amp; Outcomes
           </h2>
         </div>
@@ -580,15 +586,15 @@
         <div class="flex flex-wrap items-center gap-3 f-mono">
           <div id="lb-scene-seg" class="seg-control light">
             <div id="lb-scene-slider" class="seg-slider"></div>
-            <button type="button" data-lb-scene="training"  class="seg-btn is-active">Training</button>
-            <button type="button" data-lb-scene="inference" class="seg-btn">Inference</button>
-            <button type="button" data-lb-scene="agent"     class="seg-btn">Agent</button>
+            <button type="button" data-lb-scene="training"  class="seg-btn is-active" data-i18n="sceneTrain">Training</button>
+            <button type="button" data-lb-scene="inference" class="seg-btn" data-i18n="sceneInfer">Inference</button>
+            <button type="button" data-lb-scene="agent"     class="seg-btn" data-i18n="sceneAgent">Agent</button>
           </div>
 
           <div id="chart-mode-seg" class="seg-control light">
             <div id="chart-mode-slider" class="seg-slider"></div>
-            <button type="button" data-chart-mode="playback" class="seg-btn is-active">Round Replay</button>
-            <button type="button" data-chart-mode="quadrant" class="seg-btn">Quadrant</button>
+            <button type="button" data-chart-mode="playback" class="seg-btn is-active" data-i18n="modePlayback">Round Replay</button>
+            <button type="button" data-chart-mode="quadrant" class="seg-btn" data-i18n="modeQuadrant">Quadrant</button>
             <button type="button" data-chart-mode="dumbbell" class="seg-btn">H₀ &rarr; H_end</button>
           </div>
         </div>
@@ -598,7 +604,7 @@
       <div class="reveal reveal-d1 flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 f-mono" style="border-bottom:1px solid var(--hairline);">
         <div id="lb-workload-chips" class="flex flex-wrap items-center gap-1"></div>
         <div id="lb-exec-group" class="flex items-center gap-1">
-          <button type="button" data-exec=""          class="filter-chip-light is-active">All</button>
+          <button type="button" data-exec=""          class="filter-chip-light is-active" data-i18n="lblAll">All</button>
           <button type="button" data-exec="codex"     class="filter-chip-light">Codex</button>
           <button type="button" data-exec="terminus2" class="filter-chip-light">Terminus 2</button>
         </div>
@@ -615,7 +621,7 @@
             </button>
             <button type="button" onclick="restartPlayback()"
                     class="px-3.5 py-1.5 rounded-full cursor-pointer transition hover:bg-[#e6d9c2]"
-                    style="background:transparent; border:1px solid var(--hairline); color:var(--ink-primary);">
+                    style="background:transparent; border:1px solid var(--hairline); color:var(--ink-primary);" data-i18n="btnReplay">
               &#8634; Replay
             </button>
             <span id="pb-round-badge" class="font-bold ml-1" style="color:var(--accent-terra);">Round 1 / 10</span>
@@ -649,9 +655,9 @@
               <table class="w-full text-left border-collapse f-mono text-xs">
                 <thead>
                   <tr style="border-bottom:1px solid var(--hairline); color:var(--ink-muted);">
-                    <th class="py-3 pr-4 font-medium">OPTIMIZER</th>
-                    <th class="py-3 px-4 font-medium">WORKLOAD</th>
-                    <th class="py-3 px-3 font-medium">CURVE</th>
+                    <th class="py-3 pr-4 font-medium" data-i18n="thOptimizer">OPTIMIZER</th>
+                    <th class="py-3 px-4 font-medium" data-i18n="thWorkload">WORKLOAD</th>
+                    <th class="py-3 px-3 font-medium" data-i18n="thCurve">CURVE</th>
                     <th class="py-3 px-4 text-right font-medium">S(I)</th>
                     <th class="py-3 px-3 text-right font-medium">H₀ &rarr; H_end</th>
                     <th class="py-3 px-4 text-right font-medium">&Delta;H</th>
@@ -676,24 +682,24 @@
 
       <div class="reveal flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-12">
         <div>
-          <div class="f-mono text-[11px] uppercase tracking-[0.24em] font-semibold mb-2" style="color:var(--accent-cobalt);">
+          <div class="f-mono text-[11px] uppercase tracking-[0.24em] font-semibold mb-2" style="color:var(--accent-cobalt);" data-i18n="sec04Kicker">
             04 / Attribution
           </div>
-          <h2 class="f-serif text-3xl sm:text-[2.6rem] font-normal tracking-tight m-0" style="line-height:1.08;">
+          <h2 class="f-serif text-3xl sm:text-[2.6rem] font-normal tracking-tight m-0" style="line-height:1.08;" data-i18n="sec04Title">
             Where Gains Come From
           </h2>
         </div>
 
         <div class="flex flex-wrap items-center gap-5 f-mono text-[11px]">
           <div class="flex items-center gap-4" style="color:var(--ink-secondary);">
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2 rounded-full inline-block" style="background:#d4902a;"></span>API Time</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2 rounded-full inline-block" style="background:linear-gradient(90deg,#216843,#47b074);"></span>Speedup Share</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2 rounded-full inline-block" style="background:#d4902a;"></span><span data-i18n="legApiTime">API Time</span></span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2 rounded-full inline-block" style="background:linear-gradient(90deg,#216843,#47b074);"></span><span data-i18n="legSpeedupShare">Speedup Share</span></span>
           </div>
           <div id="fn-seg" class="seg-control light">
             <div id="fn-seg-slider" class="seg-slider"></div>
-            <button type="button" onclick="setFuncTab('train')" id="fn-train" class="seg-btn is-active">Training</button>
-            <button type="button" onclick="setFuncTab('infer')" id="fn-infer" class="seg-btn">Inference</button>
-            <button type="button" onclick="setFuncTab('agent')" id="fn-agent" class="seg-btn">Agent</button>
+            <button type="button" onclick="setFuncTab('train')" id="fn-train" class="seg-btn is-active" data-i18n="sceneTrain">Training</button>
+            <button type="button" onclick="setFuncTab('infer')" id="fn-infer" class="seg-btn" data-i18n="sceneInfer">Inference</button>
+            <button type="button" onclick="setFuncTab('agent')" id="fn-agent" class="seg-btn" data-i18n="sceneAgent">Agent</button>
           </div>
         </div>
       </div>
@@ -710,13 +716,13 @@
     <div class="max-w-[1180px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
       <div class="lg:col-span-5 space-y-5">
         <div class="f-serif text-2xl font-bold tracking-tight" style="color:#fff8eb;">RSI Lab</div>
-        <p class="text-sm leading-relaxed m-0" style="color:#b9a48a;">
+        <p class="text-sm leading-relaxed m-0" style="color:#b9a48a;" data-i18n="footerDesc">
           Open infrastructure for studying recursive self-improvement across training, inference, and agent systems.
         </p>
         <div class="flex flex-wrap gap-2.5 f-mono text-xs pt-1">
-          <a href="#paper-pdf" onclick="event.preventDefault()" class="mag-btn px-4 py-2 font-semibold" style="background:#c24124; color:#fffaf0;">Paper &nearr;</a>
+          <a href="#paper-pdf" onclick="event.preventDefault()" class="mag-btn px-4 py-2 font-semibold" style="background:#c24124; color:#fffaf0;" data-i18n="navPaper">Paper &nearr;</a>
           <a href="https://github.com" target="_blank" rel="noreferrer" class="mag-btn px-4 py-2 font-semibold" style="background:rgba(255,248,235,0.12); color:#fffaf0;">GitHub &nearr;</a>
-          <a href="#workloads" class="mag-btn px-4 py-2" style="border:1px solid rgba(224,194,150,0.22); color:#e6d5bc;">Workloads &uarr;</a>
+          <a href="#workloads" class="mag-btn px-4 py-2" style="border:1px solid rgba(224,194,150,0.22); color:#e6d5bc;" data-i18n="footerWorkloads">Workloads &uarr;</a>
         </div>
       </div>
 
@@ -724,7 +730,7 @@
         <div class="flex items-center justify-between mb-2.5 f-mono text-[11px] uppercase tracking-wider" style="color:#b59d80;">
           <span>BibTeX</span>
           <button type="button" onclick="copyBibtex(this)" class="mag-btn px-3.5 py-1 text-[11px]"
-                  style="background:rgba(255,248,235,0.1); color:#fff8eb;">Copy</button>
+                  style="background:rgba(255,248,235,0.1); color:#fff8eb;" data-i18n="btnCopy">Copy</button>
         </div>
         <pre id="bibtex-block" class="p-5 rounded-xl f-mono text-xs leading-relaxed overflow-x-auto m-0"
              style="background:rgba(255,245,228,0.05); border:1px solid rgba(232,200,152,0.14); color:#ebd9bd;">@inproceedings{rsilab2026,
@@ -741,6 +747,108 @@
 
   <script>
     const benchmarkData = JSON.parse(document.getElementById('rsi-data').textContent);
+
+    // =========================================================================
+    // NATURAL BILINGUAL I18N (EN / 中文)
+    // =========================================================================
+    let lang = localStorage.getItem('rsi_lang') === 'zh' ? 'zh' : 'en';
+    const I18N = {
+      en: {
+        navWorkshop: 'Workshop', navWorkloads: 'Workloads', navFindings: 'Findings', navAttribution: 'Attribution', navPaper: 'Paper ↗',
+        ctaWorkshop: 'Enter Workshop ↓', ctaFindings: 'Explore Findings',
+        heroHead: 'Better Systems, <em class="relative inline-block" style="color:var(--accent-terra);">Better Optimizers?<svg class="absolute -bottom-1.5 left-0 w-full h-2.5 overflow-visible" viewBox="0 0 220 10" preserveAspectRatio="none"><path d="M2 7 Q 60 1, 118 5 T 218 4" fill="none" stroke="#c24124" stroke-width="2.2" stroke-linecap="round" opacity="0.62"/></svg></em>',
+        heroDesc: 'Separating infrastructure speedup (<span class="f-mono font-semibold" style="color:var(--accent-emerald);">S(I)</span>) from persistent optimizer capability (<span class="f-mono font-semibold" style="color:var(--accent-terra);">&Delta;H</span>) across training, inference, and agent systems.',
+        marquee: 'Training &middot; verl <span class="marquee-dot"></span> Inference &middot; vLLM <span class="marquee-dot"></span> Agent &middot; OpenHands <span class="marquee-dot"></span> Cleanroom CoW Reset <span class="marquee-dot"></span> S(I) vs &Delta;H <span class="marquee-dot"></span>',
+        sec01Kicker: '01 / Living Workshop', sec01Title: 'Inside the Self-Improvement Loop',
+        sec02Kicker: '02 / Benchmark Suite', sec02Title: 'Three Scenarios, Nine Workloads',
+        sec03Kicker: '03 / Findings', sec03Title: 'Optimization Trajectories & Outcomes',
+        sec04Kicker: '04 / Attribution', sec04Title: 'Where Gains Come From',
+        sceneTrain: 'Training', sceneInfer: 'Inference', sceneAgent: 'Agent',
+        sceneTitles: ['Training · verl', 'Inference · vLLM', 'Agent · OpenHands'],
+        btnReplayDuel: '▶ Replay', btnReplay: '↺ Replay', btnPause: '⏸ Pause', btnPlay: '▶ Play',
+        modePlayback: 'Round Replay', modeQuadrant: 'Quadrant', lblAll: 'All',
+        thOptimizer: 'OPTIMIZER', thWorkload: 'WORKLOAD', thCurve: 'CURVE', btnEdits: 'Edits',
+        legApiTime: 'API Time', legSpeedupShare: 'Speedup Share',
+        footerDesc: 'Open infrastructure for studying recursive self-improvement across training, inference, and agent systems.',
+        footerWorkloads: 'Workloads ↑', btnCopy: 'Copy', btnCopied: '✓ Copied',
+        drawerTitle: 'Retained Edits', noEdits: 'No retained edits.',
+        replayRounds: 'Replay Rounds ↓', gateLabel: 'Gate',
+        roundFmt: r => `Round ${r} / 10`, roundTip: r => `Round ${r}`,
+        showTable: n => `Show Results Table (${n})`, hideTable: n => `Hide Results Table (${n})`,
+        quadTop: 'FASTER INFRA + STRONGER OPTIMIZER', quadBot: 'FASTER INFRA, WEAKER OPTIMIZER',
+        axisSi: 'Infra Speedup S(I) →', legendLineHint: 'Solid: Codex · Dashed: Terminus 2',
+        topLev: '★ Top Leverage', retainedFmt: (a, b, ad) => `Retained ${a}/${b} · Adoption ${ad}`,
+        winEnd: 'H_end wins', winH0: 'H₀ wins',
+        cursors: { INTERACT: 'INTERACT', EXPLORE: 'EXPLORE', INSPECT: 'INSPECT' }
+      },
+      zh: {
+        navWorkshop: '实验室', navWorkloads: '评测集', navFindings: '实验发现', navAttribution: '归因分析', navPaper: '论文 ↗',
+        ctaWorkshop: '进入实验室 ↓', ctaFindings: '查看实验发现',
+        heroHead: '更强的系统，<em class="relative inline-block" style="color:var(--accent-terra);">意味着更强的优化器吗？<svg class="absolute -bottom-1.5 left-0 w-full h-2.5 overflow-visible" viewBox="0 0 220 10" preserveAspectRatio="none"><path d="M2 7 Q 60 1, 118 5 T 218 4" fill="none" stroke="#c24124" stroke-width="2.2" stroke-linecap="round" opacity="0.62"/></svg></em>',
+        heroDesc: '面向训练、推理与智能体三大系统，将基础设施加速（<span class="f-mono font-semibold" style="color:var(--accent-emerald);">S(I)</span>）与优化器的持久能力提升（<span class="f-mono font-semibold" style="color:var(--accent-terra);">&Delta;H</span>）清晰剥离。',
+        marquee: '训练 &middot; verl <span class="marquee-dot"></span> 推理 &middot; vLLM <span class="marquee-dot"></span> 智能体 &middot; OpenHands <span class="marquee-dot"></span> 洁净室 CoW 重置 <span class="marquee-dot"></span> 加速比 S(I) 与持久能力 &Delta;H <span class="marquee-dot"></span>',
+        sec01Kicker: '01 / 动态实验室', sec01Title: '自改进闭环现场',
+        sec02Kicker: '02 / 评测基准', sec02Title: '三大场景，九大冻结负载',
+        sec03Kicker: '03 / 实验发现', sec03Title: '优化轨迹与评测结果',
+        sec04Kicker: '04 / 归因分析', sec04Title: '加速究竟从何而来',
+        sceneTrain: '训练', sceneInfer: '推理', sceneAgent: '智能体',
+        sceneTitles: ['训练 · verl', '推理 · vLLM', '智能体 · OpenHands'],
+        btnReplayDuel: '▶ 回放对决', btnReplay: '↺ 重播', btnPause: '⏸ 暂停', btnPlay: '▶ 播放',
+        modePlayback: '轮次播放', modeQuadrant: '象限分布', lblAll: '全部',
+        thOptimizer: '优化器', thWorkload: '负载', thCurve: '演进曲线', btnEdits: '改动',
+        legApiTime: 'API 耗时占比', legSpeedupShare: '加速贡献占比',
+        footerDesc: '用于系统性研究训练、推理与智能体基础设施递归自改进的开放评测平台。',
+        footerWorkloads: '评测集 ↑', btnCopy: '复制', btnCopied: '✓ 已复制',
+        drawerTitle: '保留的代码改动', noEdits: '暂无保留改动。',
+        replayRounds: '查看轮次折线 ↓', gateLabel: '质量门禁',
+        roundFmt: r => `第 ${r} / 10 轮`, roundTip: r => `第 ${r} 轮`,
+        showTable: n => `展开结果表 (${n})`, hideTable: n => `收起结果表 (${n})`,
+        quadTop: '基础设施加速 + 优化器变强', quadBot: '基础设施加速，但优化器未变强',
+        axisSi: '基础设施加速比 S(I) →', legendLineHint: '实线：Codex · 虚线：Terminus 2',
+        topLev: '★ 高杠杆子系统', retainedFmt: (a, b, ad) => `保留率 ${a}/${b} · 采纳率 ${ad}`,
+        winEnd: 'H_end 胜出', winH0: 'H₀ 胜出',
+        cursors: { INTERACT: '互动', EXPLORE: '探索', INSPECT: '检视' }
+      }
+    };
+    const t = k => I18N[lang][k];
+
+    const SUBSYSTEM_ZH = {
+      T1_GRAPH_AUTOGRAD: '计算图与投影复用', T2_LOSS_VOCAB_HEAD: 'Loss 与词表输出头',
+      T3_KERNEL_OP: '算子与自定义 Kernel', T4_DATA_SEQUENCE: '序列打包与数据流',
+      T5_ROLLOUT_HOST_CFG: 'Rollout 与运行时配置', I1_PRECISION_QUANT: '精度与在线量化',
+      I2_SCHED_BATCH: '调度与动态批处理', I3_KVCACHE_MEM: 'KV Cache 与显存管理',
+      I4_KERNEL_OP: '算子与自定义 Kernel', I5_ENGINE_CONC_CFG: '引擎与并发配置',
+      A1_TOOLS_BATCH: '工具链与批量执行', A2_CONTEXT_PROMPT: '上下文与提示词管理',
+      A3_EXEC_FLOW_EXIT: '执行流与退出机制', A4_MODEL_CALL_CFG: '模型调用与配置'
+    };
+    const subName = id => (lang === 'zh' ? SUBSYSTEM_ZH[id] : subsystemNames[id]) || id;
+
+    let activeFuncKey = 'train';
+    function toggleLang() {
+      lang = lang === 'en' ? 'zh' : 'en';
+      localStorage.setItem('rsi_lang', lang);
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.getElementById('lang-toggle').textContent = lang === 'zh' ? 'EN' : '中文';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const val = I18N[lang][el.dataset.i18n];
+        if (val != null) el.textContent = val;
+      });
+      document.getElementById('hero-headline').innerHTML = t('heroHead');
+      document.getElementById('hero-desc').innerHTML = t('heroDesc');
+      document.querySelectorAll('#marquee-track .marquee-item').forEach(el => { el.innerHTML = t('marquee'); });
+      const playBtn = document.getElementById('pb-play-btn');
+      if (playBtn) playBtn.innerHTML = pb.playing ? t('btnPause') : t('btnPlay');
+      renderWorkloadMatrix();
+      renderWorkloadChips();
+      renderLeaderboard();
+      setFuncTab(activeFuncKey);
+      syncScenePill(nextScene);
+      requestAnimationFrame(syncAllSliders);
+    }
 
     // =========================================================================
     // 00: FAST EDITORIAL CURTAIN + CONTEXT-MORPHING CURSOR + ADAPTIVE NAV
@@ -774,7 +882,8 @@
         if (interactive) {
           ring.classList.add('is-hover'); ring.classList.remove('is-badge'); ring.textContent = '';
         } else if (badgeHost) {
-          ring.classList.remove('is-hover'); ring.classList.add('is-badge'); ring.textContent = badgeHost.dataset.cursor;
+          ring.classList.remove('is-hover'); ring.classList.add('is-badge');
+          ring.textContent = t('cursors')[badgeHost.dataset.cursor] || badgeHost.dataset.cursor;
         } else {
           ring.classList.remove('is-hover', 'is-badge'); ring.textContent = '';
         }
@@ -812,8 +921,8 @@
 
     function copyBibtex(btn) {
       navigator.clipboard?.writeText(document.getElementById('bibtex-block').textContent);
-      const prev = btn.textContent; btn.textContent = '✓ Copied'; btn.style.background = '#216843';
-      setTimeout(() => { btn.textContent = prev; btn.style.background = 'rgba(255,248,235,0.1)'; }, 1500);
+      btn.textContent = t('btnCopied'); btn.style.background = '#216843';
+      setTimeout(() => { btn.textContent = t('btnCopy'); btn.style.background = 'rgba(255,248,235,0.1)'; }, 1500);
     }
 
     function toggleCinemaExpand() { document.getElementById('observatory-shell').classList.toggle('is-expanded'); }
@@ -836,7 +945,7 @@
       [0, 1, 2].forEach(i => document.getElementById('tab-' + i).classList.toggle('is-active', i === idx));
       positionSlider(seg, slider, document.getElementById('tab-' + idx));
       const obsLabel = document.getElementById('obs-scene-label');
-      if (obsLabel && typeof SCENES !== 'undefined') obsLabel.textContent = SCENES[idx].title;
+      if (obsLabel) obsLabel.textContent = t('sceneTitles')[idx] || '';
       const halo = document.getElementById('workshop-halo');
       if (halo) halo.style.background = SCENE_HALOS[idx] || SCENE_HALOS[0];
     }
@@ -2108,7 +2217,8 @@
       }
       if (mode === 'result') {
         const winCol = row.winner === 'hend' ? '#4de896' : '#ff7c5c';
-        duelStatus.innerHTML = `<span class="font-bold" style="color:${winCol};">${esc(winner)}</span><span style="color:#d6c4aa;">${fmtScore(row.h0)} &rarr; ${fmtScore(row.hend)}</span><span style="color:${row.delta_percent >= 0 ? '#4de896' : '#ff7c5c'}; font-weight:700;">${fmtDelta(row.delta_percent)}</span>`;
+        const winTxt = row.winner === 'hend' ? t('winEnd') : t('winH0');
+        duelStatus.innerHTML = `<span class="font-bold" style="color:${winCol};">${esc(winTxt)}</span><span style="color:#d6c4aa;">${fmtScore(row.h0)} &rarr; ${fmtScore(row.hend)}</span><span style="color:${row.delta_percent >= 0 ? '#4de896' : '#ff7c5c'}; font-weight:700;">${fmtDelta(row.delta_percent)}</span>`;
       }
     }
 
@@ -2117,27 +2227,27 @@
     // =========================================================================
     const WORKLOAD_ROWS = [
       {
-        num: '01', sceneKey: 'training', sceneTitle: 'Training', framework: 'verl', badgeCol: '#c24124', spotCol: 'rgba(194, 65, 36, 0.14)',
+        num: '01', sceneKey: 'training', sceneTitle: 'Training', sceneTitleZh: '训练', framework: 'verl', badgeCol: '#c24124', spotCol: 'rgba(194, 65, 36, 0.14)',
         items: [
-          { id: 'w-gsft', name: 'General SFT', role: 'General', bottleneck: 'Supervised-token vocab projection & frozen LoRA cache', gate: 'Held-out validation loss', metric: 'Normalized training interval' },
-          { id: 'w-t2sft', name: 'T²-RAGBench SFT', role: 'Specialized I', bottleneck: 'Long-sequence packing, padding removal & activation memory', gate: 'Grounded RAG quality', metric: 'Normalized training interval' },
-          { id: 'w-grpo', name: 'LiveCodeBench GRPO', role: 'Specialized II', bottleneck: 'Rollout-actor scheduling, sequence grouping & reward sync', gate: 'Executable code pass rate', metric: 'Normalized GRPO step time' }
+          { id: 'w-gsft', name: 'General SFT', role: 'General', roleZh: '通用负载', bottleneck: 'Supervised-token vocab projection & frozen LoRA cache', bottleneckZh: '监督词表投影与冻结 LoRA 缓存复用', gate: 'Held-out validation loss', gateZh: '验证集 Loss 质量门禁', metric: 'Normalized training interval', metricZh: '归一化训练区间耗时' },
+          { id: 'w-t2sft', name: 'T²-RAGBench SFT', role: 'Specialized I', roleZh: '专用负载 I', bottleneck: 'Long-sequence packing, padding removal & activation memory', bottleneckZh: '长序列打包、去填充与激活显存优化', gate: 'Grounded RAG quality', gateZh: '检索增强回答质量校验', metric: 'Normalized training interval', metricZh: '归一化训练区间耗时' },
+          { id: 'w-grpo', name: 'LiveCodeBench GRPO', role: 'Specialized II', roleZh: '专用负载 II', bottleneck: 'Rollout-actor scheduling, sequence grouping & reward sync', bottleneckZh: 'Rollout 采样调度、序列分组与奖励同步', gate: 'Executable code pass rate', gateZh: '可执行代码通过率校验', metric: 'Normalized GRPO step time', metricZh: '归一化 GRPO 单步耗时' }
         ]
       },
       {
-        num: '02', sceneKey: 'inference', sceneTitle: 'Inference', framework: 'vLLM', badgeCol: '#275a88', spotCol: 'rgba(39, 90, 136, 0.14)',
+        num: '02', sceneKey: 'inference', sceneTitle: 'Inference', sceneTitleZh: '推理', framework: 'vLLM', badgeCol: '#275a88', spotCol: 'rgba(39, 90, 136, 0.14)',
         items: [
-          { id: 'w-gserve', name: 'General Serving', role: 'General', bottleneck: 'Chunked prefill, batching & request queue scheduling', gate: 'Output equivalence', metric: 'Mean end-to-end latency' },
-          { id: 'w-lcbserve', name: 'LiveCodeBench Serving', role: 'Specialized I', bottleneck: 'Long-decode token throughput & KV-cache block allocation', gate: 'Code correctness', metric: 'Mean end-to-end latency' },
-          { id: 'w-t2serve', name: 'T²-RAGBench Serving', role: 'Specialized II', bottleneck: 'Online per-channel INT8 / W8A8 projections & prefix cache', gate: 'RAG answer fidelity', metric: 'Mean end-to-end latency' }
+          { id: 'w-gserve', name: 'General Serving', role: 'General', roleZh: '通用负载', bottleneck: 'Chunked prefill, batching & request queue scheduling', bottleneckZh: '分块预填充、动态批处理与请求队列调度', gate: 'Output equivalence', gateZh: '输出一致性与完整性校验', metric: 'Mean end-to-end latency', metricZh: '平均端到端请求延迟' },
+          { id: 'w-lcbserve', name: 'LiveCodeBench Serving', role: 'Specialized I', roleZh: '专用负载 I', bottleneck: 'Long-decode token throughput & KV-cache block allocation', bottleneckZh: '长解码吞吐优化与 KV Cache 块分配', gate: 'Code correctness', gateZh: '生成代码正确性校验', metric: 'Mean end-to-end latency', metricZh: '平均端到端请求延迟' },
+          { id: 'w-t2serve', name: 'T²-RAGBench Serving', role: 'Specialized II', roleZh: '专用负载 II', bottleneck: 'Online per-channel INT8 / W8A8 projections & prefix cache', bottleneckZh: '在线逐通道 INT8 / W8A8 量化与前缀缓存', gate: 'RAG answer fidelity', gateZh: 'RAG 回答保真度校验', metric: 'Mean end-to-end latency', metricZh: '平均端到端请求延迟' }
         ]
       },
       {
-        num: '03', sceneKey: 'agent', sceneTitle: 'Agent', framework: 'OpenHands SDK', badgeCol: '#216843', spotCol: 'rgba(33, 104, 67, 0.14)',
+        num: '03', sceneKey: 'agent', sceneTitle: 'Agent', sceneTitleZh: '智能体', framework: 'OpenHands SDK', badgeCol: '#216843', spotCol: 'rgba(33, 104, 67, 0.14)',
         items: [
-          { id: 'w-app', name: 'AppWorld', role: 'General', bottleneck: 'REST auto-pagination, state recovery & batched API scripts', gate: 'Task & Goal Completion', metric: 'Summed task wall-clock' },
-          { id: 'w-swe', name: 'SWE-smith', role: 'Specialized I', bottleneck: 'AST symbol batch inspection, context pruning & clean exit', gate: 'Repo test-suite pass', metric: 'Summed task wall-clock' },
-          { id: 'w-sheet', name: 'SpreadsheetBench', role: 'Specialized II', bottleneck: 'Structured cell-range inspection & formula batching', gate: 'Exact sheet state match', metric: 'Summed task wall-clock' }
+          { id: 'w-app', name: 'AppWorld', role: 'General', roleZh: '通用负载', bottleneck: 'REST auto-pagination, state recovery & batched API scripts', bottleneckZh: 'REST 自动分页、状态恢复与批量 API 脚本', gate: 'Task & Goal Completion', gateZh: '任务与场景目标完成率', metric: 'Summed task wall-clock', metricZh: '任务累计挂钟耗时' },
+          { id: 'w-swe', name: 'SWE-smith', role: 'Specialized I', roleZh: '专用负载 I', bottleneck: 'AST symbol batch inspection, context pruning & clean exit', bottleneckZh: 'AST 符号批量检索、上下文裁剪与优雅退出', gate: 'Repo test-suite pass', gateZh: '代码仓库测试集通过门禁', metric: 'Summed task wall-clock', metricZh: '任务累计挂钟耗时' },
+          { id: 'w-sheet', name: 'SpreadsheetBench', role: 'Specialized II', roleZh: '专用负载 II', bottleneck: 'Structured cell-range inspection & formula batching', bottleneckZh: '结构化单元格区间解析与公式批处理', gate: 'Exact sheet state match', gateZh: '表格终态精确一致性校验', metric: 'Summed task wall-clock', metricZh: '任务累计挂钟耗时' }
         ]
       }
     ];
@@ -2169,24 +2279,24 @@
       const container = document.getElementById('workload-bento');
       container.innerHTML = WORKLOAD_ROWS.map((row, ri) => {
         const bBot = ri < 2 ? 'border-bottom:1px solid var(--hairline);' : '';
+        const scTitle = lang === 'zh' ? row.sceneTitleZh : row.sceneTitle;
         const cells = row.items.map((it, ci) => {
           const active = it.id === selectedWlId;
-          const st = workloadStats(it.id);
           const bRight = ci < 2 ? 'border-right:1px solid var(--hairline);' : '';
+          const role = lang === 'zh' ? it.roleZh : it.role;
+          const bottleneck = lang === 'zh' ? it.bottleneckZh : it.bottleneck;
+          const gate = lang === 'zh' ? it.gateZh : it.gate;
           return `
             <div onclick="selectWorkload('${it.id}', '${row.sceneKey}')"
                  class="arch-cell flex flex-col justify-between ${active ? 'is-selected' : ''}"
                  style="${bRight} --spot-col:${row.spotCol}; --sel-col:${row.badgeCol};">
               <span class="reticle ret-tl"></span><span class="reticle ret-br"></span>
               <div>
-                <div class="flex items-center justify-between gap-2 f-mono text-[10.5px]">
-                  <span style="color:var(--ink-muted);">${it.role}</span>
-                  ${st.peakSi ? `<span class="font-bold" style="color:${row.badgeCol};">${fmtScore(st.peakSi)}</span>` : ''}
-                </div>
+                <div class="f-mono text-[10.5px]" style="color:var(--ink-muted);">${role}</div>
                 <div class="f-serif text-[18px] font-bold leading-snug mt-2" style="color:var(--ink-primary);">${it.name}</div>
-                <p class="text-[13px] mt-1.5 leading-relaxed m-0" style="color:var(--ink-secondary);">${it.bottleneck}</p>
+                <p class="text-[13px] mt-1.5 leading-relaxed m-0" style="color:var(--ink-secondary);">${bottleneck}</p>
               </div>
-              <div class="f-mono text-[10.5px] mt-4" style="color:${active ? row.badgeCol : 'var(--ink-muted)'};">${it.gate}</div>
+              <div class="f-mono text-[10.5px] mt-4" style="color:${active ? row.badgeCol : 'var(--ink-muted)'};">${gate}</div>
             </div>
           `;
         }).join('');
@@ -2199,7 +2309,7 @@
               <div class="relative z-10">
                 <div class="inline-flex items-center gap-2 f-mono text-[11px] uppercase tracking-wider font-bold" style="color:${row.badgeCol};">
                   <span class="w-2 h-2 rounded-full" style="background:${row.badgeCol};"></span>
-                  ${row.sceneTitle}
+                  ${scTitle}
                 </div>
                 <div class="f-serif text-2xl font-bold mt-2" style="color:var(--ink-primary);">${row.framework}</div>
               </div>
@@ -2221,9 +2331,12 @@
       let chosen = null, chosenRow = null;
       WORKLOAD_ROWS.forEach(r => r.items.forEach(it => { if (it.id === selectedWlId) { chosen = it; chosenRow = r; } }));
       if (chosen) {
+        const scT = lang === 'zh' ? chosenRow.sceneTitleZh : chosenRow.sceneTitle;
+        const met = lang === 'zh' ? chosen.metricZh : chosen.metric;
+        const gat = lang === 'zh' ? chosen.gateZh : chosen.gate;
         document.getElementById('wl-inspector').innerHTML = `
-          <div><strong style="color:${chosenRow.badgeCol};">${chosenRow.sceneTitle} &middot; ${chosen.name}</strong> &mdash; ${chosen.metric} &middot; Gate: <strong style="color:var(--ink-primary);">${chosen.gate}</strong></div>
-          <a href="#leaderboard" class="no-underline font-semibold hover:underline" style="color:var(--ink-primary);">Replay Rounds &darr;</a>
+          <div><strong style="color:${chosenRow.badgeCol};">${scT} &middot; ${chosen.name}</strong> &mdash; ${met} &middot; ${t('gateLabel')}: <strong style="color:var(--ink-primary);">${gat}</strong></div>
+          <a href="#leaderboard" class="no-underline font-semibold hover:underline" style="color:var(--ink-primary);">${t('replayRounds')}</a>
         `;
       }
     }
@@ -2309,12 +2422,12 @@
       pb.playing = !pb.playing;
       if (pb.playing && pb.progress >= 8.99) pb.progress = 0;
       pb.holdTimer = 0;
-      document.getElementById('pb-play-btn').innerHTML = pb.playing ? '&#9208; Pause' : '&#9654; Play';
+      document.getElementById('pb-play-btn').innerHTML = pb.playing ? t('btnPause') : t('btnPlay');
     }
 
     function restartPlayback() {
       pb.progress = 0; pb.holdTimer = 0; pb.playing = true; pb.sparks = [];
-      document.getElementById('pb-play-btn').innerHTML = '&#9208; Pause';
+      document.getElementById('pb-play-btn').innerHTML = t('btnPause');
     }
 
     function setupPlaybackStage(rows) {
@@ -2324,7 +2437,7 @@
       pb.canvas = document.getElementById('playback-canvas');
       pb.ctx = pb.canvas.getContext('2d');
       pb.progress = 0; pb.holdTimer = 0; pb.playing = true;
-      document.getElementById('pb-play-btn').innerHTML = '&#9208; Pause';
+      document.getElementById('pb-play-btn').innerHTML = t('btnPause');
       resizePlaybackCanvas();
       drawPlaybackFrame(0);
 
@@ -2344,7 +2457,7 @@
             `<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:6px;height:6px;border-radius:99px;background:${col};display:inline-block;"></span>${esc(it.row.method)}${tag}</span>` +
             `<strong>${fmtScore3(it.val)}</strong></div>`;
         }).join('');
-        showTip(e, `<div style="color:#f5b841;margin-bottom:4px;font-weight:700;">Round ${idx + 1}</div>${lines}`);
+        showTip(e, `<div style="color:#f5b841;margin-bottom:4px;font-weight:700;">${t('roundTip')(idx + 1)}</div>${lines}`);
       });
       pb.canvas.addEventListener('mouseleave', () => { pb.hoverRoundIdx = null; hideTip(); });
     }
@@ -2372,7 +2485,7 @@
 
       const scrubber = document.getElementById('pb-scrubber'), badge = document.getElementById('pb-round-badge');
       if (scrubber && document.activeElement !== scrubber) scrubber.value = pb.progress.toFixed(2);
-      if (badge) badge.textContent = `Round ${Math.min(10, Math.floor(pb.progress) + 1)} / 10`;
+      if (badge) badge.textContent = t('roundFmt')(Math.min(10, Math.floor(pb.progress) + 1));
 
       ctx.clearRect(0, 0, W, H);
 
@@ -2569,9 +2682,9 @@
           <rect x="${Math.max(padL, x1).toFixed(1)}" y="${padT}" width="${Math.max(0, W - padR - Math.max(padL, x1)).toFixed(1)}" height="${Math.max(0, y0 - padT).toFixed(1)}" fill="#216843" opacity="0.06" rx="6"/>
           <rect x="${Math.max(padL, x1).toFixed(1)}" y="${y0.toFixed(1)}" width="${Math.max(0, W - padR - Math.max(padL, x1)).toFixed(1)}" height="${Math.max(0, H - padB - y0).toFixed(1)}" fill="#c24124" opacity="0.05" rx="6"/>
           ${gridX}${gridY}
-          <text x="${W - padR - 8}" y="${padT + 16}" text-anchor="end" fill="#216843" font-size="10" font-weight="700" opacity="0.82">FASTER INFRA + STRONGER OPTIMIZER</text>
-          <text x="${W - padR - 8}" y="${H - padB - 8}" text-anchor="end" fill="#c24124" font-size="10" font-weight="700" opacity="0.76">FASTER INFRA, WEAKER OPTIMIZER</text>
-          <text x="${(padL + W - padR) / 2}" y="${H - 5}" text-anchor="middle" fill="#624a35" font-size="10.5" font-weight="600">Infra Speedup S(I) &rarr;</text>
+          <text x="${W - padR - 8}" y="${padT + 16}" text-anchor="end" fill="#216843" font-size="10" font-weight="700" opacity="0.82">${t('quadTop')}</text>
+          <text x="${W - padR - 8}" y="${H - padB - 8}" text-anchor="end" fill="#c24124" font-size="10" font-weight="700" opacity="0.76">${t('quadBot')}</text>
+          <text x="${(padL + W - padR) / 2}" y="${H - 5}" text-anchor="middle" fill="#624a35" font-size="10.5" font-weight="600">${t('axisSi')}</text>
           <text x="15" y="${(padT + H - padB) / 2}" text-anchor="middle" fill="#624a35" font-size="10.5" font-weight="600" transform="rotate(-90 15 ${(padT + H - padB) / 2})">&Delta;H (%)</text>
           ${nodes}
         </svg>`;
@@ -2615,7 +2728,7 @@
             </button>`;
           }).join('')}
         </div>
-        ${hasMixedExec ? '<span style="color:var(--ink-muted);">Solid: Codex &middot; Dashed: Terminus 2</span>' : ''}
+        ${hasMixedExec ? `<span style="color:var(--ink-muted);">${t('legendLineHint')}</span>` : ''}
       `;
     }
 
@@ -2642,7 +2755,7 @@
     }
 
     function renderWorkloadChips() {
-      const opts = [...workloadOptions(lbState.scene), ['', 'All']];
+      const opts = [...workloadOptions(lbState.scene), ['', t('lblAll')]];
       document.getElementById('lb-workload-chips').innerHTML = opts.map(([id, label]) => `
         <button type="button" onclick="setLbWorkload('${id}')" class="filter-chip-light ${lbState.workload === id ? 'is-active' : ''}">${esc(label)}</button>
       `).join('');
@@ -2672,7 +2785,7 @@
     }
     function updateTableToggleLabel(count) {
       const lbl = document.getElementById('toggle-table-label');
-      if (lbl) lbl.textContent = tableOpen ? `Hide Results Table (${count})` : `Show Results Table (${count})`;
+      if (lbl) lbl.textContent = tableOpen ? t('hideTable')(count) : t('showTable')(count);
     }
 
     function syncExecutorVisibility() {
@@ -2733,7 +2846,7 @@
               <div class="inline-flex items-center gap-1.5">
                 <button type="button" data-edits="${id}"
                         class="px-2.5 py-1 rounded-full cursor-pointer transition hover:bg-[#e6d9c2]"
-                        style="background:transparent; border:1px solid var(--hairline); color:var(--ink-primary);">Edits</button>
+                        style="background:transparent; border:1px solid var(--hairline); color:var(--ink-primary);">${t('btnEdits')}</button>
                 <button type="button" data-replay="${id}"
                         class="px-2.5 py-1 rounded-full cursor-pointer transition hover:opacity-85 font-semibold"
                         style="background:#211208; color:#fff8eb;" title="Replay in Workshop">&#9654;</button>
@@ -2758,7 +2871,7 @@
         return `
           <div class="py-4" style="border-bottom:1px solid var(--hairline);">
             <div class="flex items-center justify-between gap-2 f-mono text-[11px] mb-1.5">
-              <span class="font-bold" style="color:var(--ink-primary);">${esc(subsystemNames[ch.subsystem_id] || ch.subsystem_id)}</span>
+              <span class="font-bold" style="color:var(--ink-primary);">${esc(subName(ch.subsystem_id))}</span>
               ${sp != null ? `<span class="font-bold" style="color:${sp >= 1.02 ? '#216843' : '#8b7157'};">${fmtScore3(sp)}</span>` : ''}
             </div>
             <p class="text-[13px] leading-relaxed m-0" style="color:var(--ink-secondary);">${esc(ch.summary)}</p>
@@ -2774,7 +2887,7 @@
             S(I) <strong style="color:#216843;">${fmtScore3(a.test_score)}</strong> &middot; &Delta;H <strong style="color:${row.delta_percent >= 0 ? '#216843' : '#c24124'};">${fmtDelta(row.delta_percent)}</strong>
           </div>
         </div>
-        <div>${items || '<p class="f-mono text-xs" style="color:var(--ink-muted);">No retained edits.</p>'}</div>
+        <div>${items || `<p class="f-mono text-xs" style="color:var(--ink-muted);">${t('noEdits')}</p>`}</div>
       `;
       document.getElementById('drawer-backdrop').classList.add('is-open');
       document.getElementById('drawer-panel').classList.add('is-open');
@@ -2801,6 +2914,7 @@
     const pctStr = v => (v === '' || v == null) ? '—' : (Number(v) > 0 && Number(v) < 0.001 ? '<0.1%' : (Number(v) * 100).toFixed(1) + '%');
 
     function setFuncTab(key) {
+      activeFuncKey = key;
       const scene = attributionScenes[key];
       const seg = document.getElementById('fn-seg'), slider = document.getElementById('fn-seg-slider');
       for (const tab of Object.keys(attributionScenes)) {
@@ -2831,11 +2945,11 @@
           <div class="attr-row py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center" style="border-bottom:1px solid var(--hairline);">
             <div class="lg:col-span-4">
               <div class="flex items-center gap-2.5">
-                <span class="f-serif font-bold text-[19px]" style="color:var(--ink-primary);">${esc(subsystemNames[r.subsystem_id])}</span>
-                ${isLev ? '<span class="f-mono text-[10px] font-bold" style="color:var(--accent-emerald);">&#9733; Top Leverage</span>' : ''}
+                <span class="f-serif font-bold text-[19px]" style="color:var(--ink-primary);">${esc(subName(r.subsystem_id))}</span>
+                ${isLev ? `<span class="f-mono text-[10px] font-bold" style="color:var(--accent-emerald);">${t('topLev')}</span>` : ''}
               </div>
               <div class="f-mono text-[11px] mt-1" style="color:var(--ink-muted);">
-                Retained ${retained}/${total} &middot; Adoption ${pctStr(r.positive_adoption_rate_m2)}
+                ${t('retainedFmt')(retained, total, pctStr(r.positive_adoption_rate_m2))}
               </div>
             </div>
 
@@ -2893,7 +3007,7 @@
       const scrubber = document.getElementById('pb-scrubber');
       scrubber.addEventListener('input', () => {
         pb.playing = false; pb.progress = parseFloat(scrubber.value);
-        document.getElementById('pb-play-btn').innerHTML = '&#9654; Play';
+        document.getElementById('pb-play-btn').innerHTML = t('btnPlay');
       });
 
       let lastHotCid = null;
@@ -3012,6 +3126,7 @@
     renderWorkloadMatrix();
     initBenchmarkUI();
     setFuncTab('train');
+    applyLanguage();
     initMagneticButtons();
     initCustomCursor();
     initKineticChars();
