@@ -2205,25 +2205,25 @@
       {
         num: '01', sceneKey: 'training', sceneTitle: 'Training', sceneTitleZh: '训练', framework: 'verl', badgeCol: '#c24124', spotCol: 'rgba(194, 65, 36, 0.14)',
         items: [
-          { id: 'w-gsft', name: 'General SFT', role: 'General', roleZh: '通用负载', bottleneck: 'Supervised-token vocab projection & frozen LoRA cache', bottleneckZh: '监督词表投影与冻结 LoRA 缓存复用', gate: 'Held-out validation loss', gateZh: '验证集 Loss 质量门禁', metric: 'Normalized training interval', metricZh: '归一化训练区间耗时' },
-          { id: 'w-t2sft', name: 'T²-RAGBench SFT', role: 'Specialized I', roleZh: '专用负载 I', bottleneck: 'Long-sequence packing, padding removal & activation memory', bottleneckZh: '长序列打包、去填充与激活显存优化', gate: 'Grounded RAG quality', gateZh: '检索增强回答质量校验', metric: 'Normalized training interval', metricZh: '归一化训练区间耗时' },
-          { id: 'w-grpo', name: 'LiveCodeBench GRPO', role: 'Specialized II', roleZh: '专用负载 II', bottleneck: 'Rollout-actor scheduling, sequence grouping & reward sync', bottleneckZh: 'Rollout 采样调度、序列分组与奖励同步', gate: 'Executable code pass rate', gateZh: '可执行代码通过率校验', metric: 'Normalized GRPO step time', metricZh: '归一化 GRPO 单步耗时' }
+          { id: 'w-gsft', name: 'General SFT', role: 'General', roleZh: '通用负载', bottleneck: 'Multi-domain instruction-following LoRA supervised fine-tuning', bottleneckZh: '多领域通用指令遵循的 LoRA 监督微调任务', gate: 'Held-out validation loss', gateZh: '验证集 Loss 质量门禁', metric: 'Normalized training interval', metricZh: '归一化训练区间耗时' },
+          { id: 'w-t2sft', name: 'T²-RAGBench SFT', role: 'Specialized I', roleZh: '专用负载 I', bottleneck: 'Long-context retrieval-augmented QA fine-tuning over tables and text', bottleneckZh: '面向长上下文表格与文本检索问答的监督微调任务', gate: 'Grounded RAG quality', gateZh: '检索增强回答质量校验', metric: 'Normalized training interval', metricZh: '归一化训练区间耗时' },
+          { id: 'w-grpo', name: 'LiveCodeBench GRPO', role: 'Specialized II', roleZh: '专用负载 II', bottleneck: 'Reinforcement learning with verifiable code execution rewards', bottleneckZh: '基于可执行代码验证奖励的 GRPO 强化学习训练', gate: 'Executable code pass rate', gateZh: '可执行代码通过率校验', metric: 'Normalized GRPO step time', metricZh: '归一化 GRPO 单步耗时' }
         ]
       },
       {
         num: '02', sceneKey: 'inference', sceneTitle: 'Inference', sceneTitleZh: '推理', framework: 'vLLM', badgeCol: '#275a88', spotCol: 'rgba(39, 90, 136, 0.14)',
         items: [
-          { id: 'w-gserve', name: 'General Serving', role: 'General', roleZh: '通用负载', bottleneck: 'Chunked prefill, batching & request queue scheduling', bottleneckZh: '分块预填充、动态批处理与请求队列调度', gate: 'Output equivalence', gateZh: '输出一致性与完整性校验', metric: 'Mean end-to-end latency', metricZh: '平均端到端请求延迟' },
-          { id: 'w-lcbserve', name: 'LiveCodeBench Serving', role: 'Specialized I', roleZh: '专用负载 I', bottleneck: 'Long-decode token throughput & KV-cache block allocation', bottleneckZh: '长解码吞吐优化与 KV Cache 块分配', gate: 'Code correctness', gateZh: '生成代码正确性校验', metric: 'Mean end-to-end latency', metricZh: '平均端到端请求延迟' },
-          { id: 'w-t2serve', name: 'T²-RAGBench Serving', role: 'Specialized II', roleZh: '专用负载 II', bottleneck: 'Online per-channel INT8 / W8A8 projections & prefix cache', bottleneckZh: '在线逐通道 INT8 / W8A8 量化与前缀缓存', gate: 'RAG answer fidelity', gateZh: 'RAG 回答保真度校验', metric: 'Mean end-to-end latency', metricZh: '平均端到端请求延迟' }
+          { id: 'w-gserve', name: 'General Serving', role: 'General', roleZh: '通用负载', bottleneck: 'Mixed-length chat and instruction serving under concurrent traffic', bottleneckZh: '混合长度对话与通用指令的在线并发推理服务', gate: 'Output equivalence', gateZh: '输出一致性与完整性校验', metric: 'Mean end-to-end latency', metricZh: '平均端到端请求延迟' },
+          { id: 'w-lcbserve', name: 'LiveCodeBench Serving', role: 'Specialized I', roleZh: '专用负载 I', bottleneck: 'Decode-heavy algorithmic code generation with long output sequences', bottleneckZh: '以长输出解码为主的算法代码生成推理负载', gate: 'Code correctness', gateZh: '生成代码正确性校验', metric: 'Mean end-to-end latency', metricZh: '平均端到端请求延迟' },
+          { id: 'w-t2serve', name: 'T²-RAGBench Serving', role: 'Specialized II', roleZh: '专用负载 II', bottleneck: 'Prefill-heavy long-document RAG serving with shared context prefixes', bottleneckZh: '长文档重预填充、带共享上下文前缀的 RAG 推理负载', gate: 'RAG answer fidelity', gateZh: 'RAG 回答保真度校验', metric: 'Mean end-to-end latency', metricZh: '平均端到端请求延迟' }
         ]
       },
       {
         num: '03', sceneKey: 'agent', sceneTitle: 'Agent', sceneTitleZh: '智能体', framework: 'OpenHands SDK', badgeCol: '#216843', spotCol: 'rgba(33, 104, 67, 0.14)',
         items: [
-          { id: 'w-app', name: 'AppWorld', role: 'General', roleZh: '通用负载', bottleneck: 'REST auto-pagination, state recovery & batched API scripts', bottleneckZh: 'REST 自动分页、状态恢复与批量 API 脚本', gate: 'Task & Goal Completion', gateZh: '任务与场景目标完成率', metric: 'Summed task wall-clock', metricZh: '任务累计挂钟耗时' },
-          { id: 'w-swe', name: 'SWE-smith', role: 'Specialized I', roleZh: '专用负载 I', bottleneck: 'AST symbol batch inspection, context pruning & clean exit', bottleneckZh: 'AST 符号批量检索、上下文裁剪与优雅退出', gate: 'Repo test-suite pass', gateZh: '代码仓库测试集通过门禁', metric: 'Summed task wall-clock', metricZh: '任务累计挂钟耗时' },
-          { id: 'w-sheet', name: 'SpreadsheetBench', role: 'Specialized II', roleZh: '专用负载 II', bottleneck: 'Structured cell-range inspection & formula batching', bottleneckZh: '结构化单元格区间解析与公式批处理', gate: 'Exact sheet state match', gateZh: '表格终态精确一致性校验', metric: 'Summed task wall-clock', metricZh: '任务累计挂钟耗时' }
+          { id: 'w-app', name: 'AppWorld', role: 'General', roleZh: '通用负载', bottleneck: 'Multi-app everyday workflows solved via interactive API calls and code', bottleneckZh: '跨应用日常任务，通过多步交互式 API 调用与脚本完成', gate: 'Task & Goal Completion', gateZh: '任务与场景目标完成率', metric: 'Summed task wall-clock', metricZh: '任务累计挂钟耗时' },
+          { id: 'w-swe', name: 'SWE-smith', role: 'Specialized I', roleZh: '专用负载 I', bottleneck: 'End-to-end repository bug localization, patching, and test verification', bottleneckZh: '真实代码仓库中的端到端缺陷定位、修复与单测验证', gate: 'Repo test-suite pass', gateZh: '代码仓库测试集通过门禁', metric: 'Summed task wall-clock', metricZh: '任务累计挂钟耗时' },
+          { id: 'w-sheet', name: 'SpreadsheetBench', role: 'Specialized II', roleZh: '专用负载 II', bottleneck: 'Complex spreadsheet manipulation, formula authoring, and data analysis', bottleneckZh: '复杂电子表格编辑、多步公式编写与结构化数据处理', gate: 'Exact sheet state match', gateZh: '表格终态精确一致性校验', metric: 'Summed task wall-clock', metricZh: '任务累计挂钟耗时' }
         ]
       }
     ];
