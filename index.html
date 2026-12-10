@@ -1008,7 +1008,7 @@
     }
 
     // =========================================================================
-    // PART 1: SOLID CARVED PLASTER BAS-RELIEF (WEBGL) + 3D SILK BIFURCATION RIBBONS
+    // PART 1: SOLID CARVED PLASTER BAS-RELIEF (WEBGL) + ORIGINAL BIFURCATION STREAM
     // =========================================================================
     const heroGLCanvas = document.getElementById('hero-webgl');
     const heroPtCanvas = document.getElementById('hero-particles');
@@ -1017,35 +1017,14 @@
     let gl = null, glProg = null, glUniforms = {};
     let heroMouse = { x: 0.65, y: 0.55, tx: 0.65, ty: 0.55, px: -999, py: -999, active: false };
 
-    const RIBBON_BRANCHES = [
-      {
-        id: 'si', nameEn: 'S(I) · Infra Speedup', nameZh: 'S(I) · 基础设施加速',
-        stroke: [24, 108, 70], hi: [68, 178, 122],
-        fillMid: 'rgba(26, 114, 74, 0.10)', fillEnd: 'rgba(26, 114, 74, 0.21)',
-        dirY: -0.96, dirZ: 0.52
-      },
-      {
-        id: 'hend', nameEn: 'H_end · Persistent', nameZh: 'H_end · 持久优化器',
-        stroke: [194, 124, 24], hi: [236, 178, 72],
-        fillMid: 'rgba(202, 134, 34, 0.09)', fillEnd: 'rgba(202, 134, 34, 0.19)',
-        dirY: -0.05, dirZ: 0.04
-      },
-      {
-        id: 'h0', nameEn: 'H₀ · Reset Baseline', nameZh: 'H₀ · 重置基线',
-        stroke: [194, 65, 36], hi: [232, 112, 82],
-        fillMid: 'rgba(194, 65, 36, 0.09)', fillEnd: 'rgba(194, 65, 36, 0.19)',
-        dirY: 0.86, dirZ: -0.50
-      }
-    ];
-
-    const hPulses = Array.from({ length: 36 }, (_, i) => ({
+    const hParticles = Array.from({ length: 120 }, (_, i) => ({
       u: Math.random(),
-      branch: i % 3,
-      strand: (i * 3) % 7,
-      speed: 0.0014 + Math.random() * 0.0014,
-      len: 0.036 + Math.random() * 0.030
+      speed: 0.001 + Math.random() * 0.0015,
+      stream: i % 3 === 0 ? 'infra' : (i % 3 === 1 ? 'hend' : 'h0'),
+      offset: (Math.random() - 0.5) * 34,
+      size: 1.8 + Math.random() * 2.3,
+      phase: Math.random() * Math.PI * 2
     }));
-    const hShockwaves = [];
 
     function initHeroWebGL() {
       try { gl = heroGLCanvas.getContext('webgl', { alpha: false, antialias: true }); } catch (_) { gl = null; }
@@ -1197,53 +1176,19 @@
       heroMouse.ty = Math.max(0, Math.min(1, 1 - heroMouse.py / Math.max(1, r.height)));
     });
     heroSection.addEventListener('mouseleave', () => { heroMouse.active = false; });
-    heroSection.addEventListener('click', e => {
-      if (e.target.closest('a, button')) return;
-      if (hShockwaves.length < 3) hShockwaves.push({ t: 0, origin: 0.50 });
-    });
 
-    function projectHero3D(x, y, z, yaw, pitch) {
-      const cy = Math.cos(yaw), sy = Math.sin(yaw);
-      const x1 = x * cy - z * sy;
-      const z1 = x * sy + z * cy;
-      const cp = Math.cos(pitch), sp = Math.sin(pitch);
-      const y2 = y * cp - z1 * sp;
-      const z2 = y * sp + z1 * cp;
-      const fov = Math.min(hW, hH) * 1.15;
-      const scale = fov / Math.max(0.85, 3.2 - z2);
-      return { sx: hW * 0.52 + x1 * scale, sy: hH * 0.52 + y2 * scale, scale, z: z2 };
-    }
-
-    function ribbonPoint3D(u, branchIdx, strandFrac, t, shockAmp, spanX) {
-      const b = RIBBON_BRANCHES[branchIdx];
-      const gate = 0.50;
-      const x = (u - 0.5) * spanX;
-      let y = 0.48 - u * 0.52 + Math.sin(u * 4.2 - t * 0.85) * 0.042;
-      let z = Math.cos(u * 3.4 - t * 0.7) * 0.12;
-      const twist = u * 7.2 - t * 0.95 + branchIdx * 2.09;
-      let spread = 0.052 + 0.016 * Math.sin(u * 5.6);
-
-      if (u > gate) {
-        const p = (u - gate) / (1.0 - gate);
-        const ease = p * p * (3.0 - 2.0 * p);
-        const lift = Math.pow(p, 1.16);
-        y += b.dirY * lift * 0.68 + Math.sin(p * 4.6 - t * 1.05 + branchIdx) * 0.03 * p;
-        z += b.dirZ * ease * 0.90;
-        spread = 0.058 + 0.078 * ease;
-      } else {
-        const nearGate = Math.exp(-Math.pow((u - gate) * 7.5, 2));
-        spread *= (1.0 - 0.56 * nearGate);
-      }
-
-      spread += shockAmp * 0.055;
-      y += Math.sin(twist) * strandFrac * spread;
-      z += Math.cos(twist) * strandFrac * spread * 1.3;
-      return { x, y, z };
+    function streamY(u, stream) {
+      const base = hH * (0.68 - 0.36 * Math.pow(u, 0.82)) + Math.sin(u * 5.2 - hTime * 0.9) * 14;
+      const gate = 0.56;
+      if (u <= gate) return base;
+      const t = (u - gate) / (1 - gate);
+      if (stream === 'infra') return base - Math.pow(t, 1.15) * (hH * 0.16);
+      if (stream === 'hend')  return base + Math.pow(t, 1.25) * (hH * 0.04) + Math.cos(u * 6 - hTime) * 10;
+      return base + Math.pow(t, 1.15) * (hH * 0.25);
     }
 
     function drawHero(ts) {
       if (!heroVisible) return;
-      // Quiet, silky pointer damping
       heroMouse.x += (heroMouse.tx - heroMouse.x) * 0.036;
       heroMouse.y += (heroMouse.ty - heroMouse.y) * 0.036;
 
@@ -1255,183 +1200,54 @@
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
 
-      // Refined 3D Volumetric Silk Ribbon Bifurcation Overlay
-      hTime += 0.011;
+      // Original Crisp Bifurcation Stream & Particles
+      hTime += 0.015;
       ptCtx.clearRect(0, 0, hW, hH);
-      const spanX = Math.max(3.3, (hW / Math.max(1, hH)) * 2.95);
+      const splitX = hW * 0.56;
 
-      for (let i = hShockwaves.length - 1; i >= 0; i--) {
-        hShockwaves[i].t += 0.018;
-        if (hShockwaves[i].t > 1.15) hShockwaves.splice(i, 1);
-      }
-
-      // Poised, subtle 3D parallax tilt (never frantic)
-      const yaw = (heroMouse.x - 0.5) * 0.16;
-      const pitch = (0.5 - heroMouse.y) * 0.11;
-      const STEPS = 72, STRANDS = 7;
-
-      function warpPt(pt) {
-        if (!heroMouse.active) return pt;
-        const dx = pt.sx - heroMouse.px, dy = pt.sy - heroMouse.py;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 155 && dist > 1) {
-          const f = Math.pow(1 - dist / 155, 2) * 20;
-          return { sx: pt.sx + (dx / dist) * f, sy: pt.sy + (dy / dist) * f, scale: pt.scale, z: pt.z };
-        }
-        return pt;
-      }
-
-      function shockAt(u) {
-        let s = 0;
-        for (let k = 0; k < hShockwaves.length; k++) {
-          const sw = hShockwaves[k];
-          const d = Math.abs(Math.abs(u - sw.origin) - sw.t * 0.68);
-          if (d < 0.09) s += (1 - d / 0.09) * (1 - sw.t * 0.82);
-        }
-        return s;
-      }
-
-      [2, 1, 0].forEach(bIdx => {
-        const b = RIBBON_BRANCHES[bIdx];
-        const edgeTop = [], edgeBot = [], midLine = [];
-
-        for (let i = 0; i <= STEPS; i++) {
-          const u = i / STEPS, sh = shockAt(u);
-          const pTop = ribbonPoint3D(u, bIdx, -1, hTime, sh, spanX);
-          const pBot = ribbonPoint3D(u, bIdx,  1, hTime, sh, spanX);
-          const pMid = ribbonPoint3D(u, bIdx,  0, hTime, sh, spanX);
-          edgeTop.push(warpPt(projectHero3D(pTop.x, pTop.y, pTop.z, yaw, pitch)));
-          edgeBot.push(warpPt(projectHero3D(pBot.x, pBot.y, pBot.z, yaw, pitch)));
-          midLine.push(warpPt(projectHero3D(pMid.x, pMid.y, pMid.z, yaw, pitch)));
-        }
-
-        // Volumetric translucent silk ribbon body
-        ptCtx.beginPath();
-        edgeTop.forEach((p, idx) => idx === 0 ? ptCtx.moveTo(p.sx, p.sy) : ptCtx.lineTo(p.sx, p.sy));
-        for (let i = edgeBot.length - 1; i >= 0; i--) ptCtx.lineTo(edgeBot[i].sx, edgeBot[i].sy);
-        ptCtx.closePath();
-        const rGrad = ptCtx.createLinearGradient(0, 0, hW, 0);
-        rGrad.addColorStop(0, 'rgba(130, 102, 74, 0.015)');
-        rGrad.addColorStop(0.48, b.fillMid);
-        rGrad.addColorStop(1, b.fillEnd);
-        ptCtx.fillStyle = rGrad;
-        ptCtx.fill();
-
-        // Satin specular ridge gleam
-        ptCtx.beginPath();
-        midLine.forEach((p, idx) => idx === 0 ? ptCtx.moveTo(p.sx, p.sy) : ptCtx.lineTo(p.sx, p.sy));
-        ptCtx.strokeStyle = 'rgba(255, 253, 248, 0.52)';
-        ptCtx.lineWidth = 1.75;
-        ptCtx.stroke();
-
-        // Crisp braided silk strands
-        for (let s = 0; s < STRANDS; s++) {
-          const frac = (s / (STRANDS - 1)) * 2 - 1;
-          const isKey = s === 0 || s === STRANDS - 1 || s === Math.floor(STRANDS / 2);
-          ptCtx.beginPath();
-          for (let i = 0; i <= STEPS; i++) {
-            const u = i / STEPS, sh = shockAt(u);
-            const p3 = ribbonPoint3D(u, bIdx, frac, hTime, sh, spanX);
-            const p2 = warpPt(projectHero3D(p3.x, p3.y, p3.z, yaw, pitch));
-            if (i === 0) ptCtx.moveTo(p2.sx, p2.sy); else ptCtx.lineTo(p2.sx, p2.sy);
-          }
-          const [r, g, bl] = isKey ? b.stroke : b.hi;
-          ptCtx.strokeStyle = `rgba(${r},${g},${bl},${isKey ? 0.48 : 0.22})`;
-          ptCtx.lineWidth = isKey ? 1.4 : 0.8;
-          ptCtx.stroke();
-        }
-      });
-
-      // Delicate 3D Cleanroom CoW Reset Frosted Glass Plane at u = 0.50
-      const gx = 0.0;
-      const plane = [
-        projectHero3D(gx, -0.78, -0.72, yaw, pitch),
-        projectHero3D(gx, -0.78,  0.72, yaw, pitch),
-        projectHero3D(gx,  0.78,  0.72, yaw, pitch),
-        projectHero3D(gx,  0.78, -0.72, yaw, pitch)
-      ];
-      ptCtx.save();
-      ptCtx.beginPath();
-      plane.forEach((c, i) => i === 0 ? ptCtx.moveTo(c.sx, c.sy) : ptCtx.lineTo(c.sx, c.sy));
-      ptCtx.closePath();
-      const gGrad = ptCtx.createLinearGradient(plane[0].sx, plane[0].sy, plane[2].sx, plane[2].sy);
-      gGrad.addColorStop(0, 'rgba(255, 253, 248, 0.46)');
-      gGrad.addColorStop(0.5, 'rgba(246, 238, 222, 0.22)');
-      gGrad.addColorStop(1, 'rgba(255, 253, 248, 0.50)');
-      ptCtx.fillStyle = gGrad;
-      ptCtx.fill();
-      ptCtx.strokeStyle = 'rgba(130, 96, 62, 0.30)';
-      ptCtx.lineWidth = 1.1;
-      ptCtx.stroke();
-
-      ptCtx.beginPath();
-      ptCtx.moveTo((plane[0].sx + plane[1].sx) * 0.5, (plane[0].sy + plane[1].sy) * 0.5);
-      ptCtx.lineTo((plane[2].sx + plane[3].sx) * 0.5, (plane[2].sy + plane[3].sy) * 0.5);
-      ptCtx.strokeStyle = 'rgba(194, 65, 36, 0.26)';
-      ptCtx.setLineDash([4, 5]);
-      ptCtx.stroke();
+      const gateGrad = ptCtx.createLinearGradient(0, hH * 0.08, 0, hH * 0.92);
+      gateGrad.addColorStop(0, 'rgba(133, 103, 75, 0)');
+      gateGrad.addColorStop(0.5, 'rgba(194, 65, 36, 0.36)');
+      gateGrad.addColorStop(1, 'rgba(133, 103, 75, 0)');
+      ptCtx.strokeStyle = gateGrad; ptCtx.lineWidth = 1.3; ptCtx.setLineDash([4, 6]);
+      ptCtx.beginPath(); ptCtx.moveTo(splitX, hH * 0.08); ptCtx.lineTo(splitX, hH * 0.92); ptCtx.stroke();
       ptCtx.setLineDash([]);
 
-      const pG3 = ribbonPoint3D(0.50, 1, 0, hTime, 0, spanX);
-      const pG2 = projectHero3D(pG3.x, pG3.y, pG3.z, yaw, pitch);
-      ptCtx.beginPath();
-      ptCtx.arc(pG2.sx, pG2.sy, 10 + Math.sin(hTime * 1.8) * 2 + shockAt(0.50) * 18, 0, Math.PI * 2);
-      ptCtx.strokeStyle = 'rgba(194, 65, 36, 0.54)';
-      ptCtx.lineWidth = 1.35;
-      ptCtx.stroke();
-      ptCtx.beginPath();
-      ptCtx.arc(pG2.sx, pG2.sy, 3.6, 0, Math.PI * 2);
+      // Crisp optical node at the bifurcation split (no blurry stain orb)
+      const gateY = streamY(0.56, 'hend');
+      ptCtx.strokeStyle = 'rgba(194, 65, 36, 0.45)'; ptCtx.lineWidth = 1.2;
+      ptCtx.beginPath(); ptCtx.arc(splitX, gateY, 8 + Math.sin(hTime * 2.0) * 1.8, 0, Math.PI * 2); ptCtx.stroke();
       ptCtx.fillStyle = '#c24124';
-      ptCtx.fill();
+      ptCtx.beginPath(); ptCtx.arc(splitX, gateY, 3.0, 0, Math.PI * 2); ptCtx.fill();
 
-      ptCtx.font = '600 10px "SF Mono", ui-monospace, monospace';
-      ptCtx.fillStyle = 'rgba(92, 69, 48, 0.72)';
-      ptCtx.fillText(lang === 'zh' ? '洁净室 CoW 重置' : 'CLEANROOM CoW RESET', plane[0].sx + 8, plane[0].sy - 9);
-      ptCtx.restore();
-
-      // Smooth velocity-stretched light pulses along silk strands
-      hPulses.forEach(p => {
-        const boost = (p.u > 0.50 && p.branch === 0) ? 1.45 : 1.0;
-        p.u = (p.u + p.speed * boost) % 1.0;
-        const b = RIBBON_BRANCHES[p.branch];
-        const frac = (p.strand / (STRANDS - 1)) * 2 - 1;
-        const tailU = Math.max(0, p.u - p.len * boost);
-        const h3 = ribbonPoint3D(p.u, p.branch, frac, hTime, shockAt(p.u), spanX);
-        const t3 = ribbonPoint3D(tailU, p.branch, frac, hTime, shockAt(tailU), spanX);
-        const h2 = warpPt(projectHero3D(h3.x, h3.y, h3.z, yaw, pitch));
-        const t2 = warpPt(projectHero3D(t3.x, t3.y, t3.z, yaw, pitch));
-        const a = Math.sin(p.u * Math.PI) * 0.85;
-        const [r, g, bl] = b.stroke;
-        const grad = ptCtx.createLinearGradient(t2.sx, t2.sy, h2.sx, h2.sy);
-        grad.addColorStop(0, `rgba(${r},${g},${bl},0)`);
-        grad.addColorStop(1, `rgba(${r},${g},${bl},${a.toFixed(2)})`);
-        ptCtx.strokeStyle = grad;
-        ptCtx.lineWidth = 2.2;
-        ptCtx.lineCap = 'round';
-        ptCtx.beginPath(); ptCtx.moveTo(t2.sx, t2.sy); ptCtx.lineTo(h2.sx, h2.sy); ptCtx.stroke();
-        ptCtx.fillStyle = `rgba(${r},${g},${bl},${a.toFixed(2)})`;
-        ptCtx.beginPath(); ptCtx.arc(h2.sx, h2.sy, 2.0, 0, Math.PI * 2); ptCtx.fill();
+      [
+        { key: 'infra', col: 'rgba(33, 104, 67, 0.34)', w: 2.2 },
+        { key: 'hend',  col: 'rgba(204, 134, 30, 0.32)', w: 1.9 },
+        { key: 'h0',    col: 'rgba(194, 65, 36, 0.34)', w: 2.0 }
+      ].forEach(c => {
+        ptCtx.strokeStyle = c.col; ptCtx.lineWidth = c.w; ptCtx.beginPath();
+        for (let i = 0; i <= 76; i++) {
+          const u = i / 76, x = u * hW, y = streamY(u, c.key);
+          if (i === 0) ptCtx.moveTo(x, y); else ptCtx.lineTo(x, y);
+        }
+        ptCtx.stroke();
       });
 
-      // Minimal right-hand trajectory endpoint callouts (desktop)
-      if (hW >= 780) {
-        ptCtx.save();
-        ptCtx.font = '600 10.5px "SF Mono", ui-monospace, monospace';
-        RIBBON_BRANCHES.forEach((b, bIdx) => {
-          const pEnd = ribbonPoint3D(0.84, bIdx, 0, hTime, 0, spanX);
-          const sEnd = warpPt(projectHero3D(pEnd.x, pEnd.y, pEnd.z, yaw, pitch));
-          const [r, g, bl] = b.stroke;
-          ptCtx.fillStyle = `rgb(${r},${g},${bl})`;
-          ptCtx.beginPath(); ptCtx.arc(sEnd.sx, sEnd.sy, 3.5, 0, Math.PI * 2); ptCtx.fill();
-          ptCtx.strokeStyle = `rgba(${r},${g},${bl},0.32)`;
-          ptCtx.lineWidth = 1;
-          ptCtx.beginPath(); ptCtx.arc(sEnd.sx, sEnd.sy, 8.5, 0, Math.PI * 2); ptCtx.stroke();
-          const label = lang === 'zh' ? b.nameZh : b.nameEn;
-          const lx = Math.min(hW - 168, sEnd.sx + 13);
-          ptCtx.fillText(label, lx, sEnd.sy + 3.5);
-        });
-        ptCtx.restore();
-      }
+      hParticles.forEach(p => {
+        p.u = (p.u + p.speed) % 1;
+        let x = p.u * hW;
+        let y = streamY(p.u, p.stream) + p.offset + Math.sin(hTime * 1.4 + p.phase) * 6;
+        if (heroMouse.active) {
+          const dx = x - heroMouse.px, dy = y - heroMouse.py, dist = Math.hypot(dx, dy);
+          if (dist < 145 && dist > 1) {
+            const f = (1 - dist / 145) * 30;
+            x += (dx / dist) * f; y += (dy / dist) * f;
+          }
+        }
+        const a = Math.sin(p.u * Math.PI) * 0.82;
+        ptCtx.fillStyle = p.stream === 'infra' ? `rgba(33,104,67,${a.toFixed(2)})` : p.stream === 'hend' ? `rgba(204,134,30,${a.toFixed(2)})` : `rgba(194,65,36,${a.toFixed(2)})`;
+        ptCtx.beginPath(); ptCtx.arc(x, y, p.size, 0, Math.PI * 2); ptCtx.fill();
+      });
     }
 
     // =========================================================================
